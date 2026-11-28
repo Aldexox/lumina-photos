@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a73e8" />
+  <title>Lumina Photos — Private Cloud Library</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Auth View -->
+  <div id="authView" class="auth-shell hidden">
+    <div class="auth-card">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div>
+          <h1>Lumina Photos</h1>
+          <p class="muted">Private cloud storage · 50 GB per account</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-auth-mode="login">Sign in</button>
+        <button type="button" class="tab-btn" data-auth-mode="register">Create account</button>
+      </div>
+
+      <form id="authForm" class="auth-form">
+        <div id="nameField" class="field hidden">
+          <label for="authName">Full name</label>
+          <input id="authName" type="text" placeholder="Alex Rivera" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="authIdentifier">Email or phone number</label>
+          <input id="authIdentifier" type="text" placeholder="you@example.com or +91 9876543210" required autocomplete="username" />
+        </div>
+        <div id="loginMethodRow" class="login-method-row">
+          <button type="button" class="chip-btn active" data-login-method="password">Password</button>
+          <button type="button" class="chip-btn" data-login-method="otp">One-Time Code (OTP)</button>
+        </div>
+        <div id="passwordField" class="field">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" placeholder="At least 6 characters" minlength="6" autocomplete="current-password" />
+        </div>
+        <div id="otpField" class="field hidden">
+          <label for="authOtp">6-digit verification code</label>
+          <div class="otp-row">
+            <input id="authOtp" type="text" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code" />
+            <button type="button" id="sendOtpBtn" class="btn-secondary">Send OTP</button>
+          </div>
+          <small id="otpStatusMsg" class="muted hidden"></small>
+        </div>
+        <div id="authError" class="form-error hidden"></div>
+        <button type="submit" id="authSubmitBtn" class="btn-primary full-width">Sign in</button>
+      </form>
+
+      <div class="auth-footer">
+        <span>End-to-end isolated per user · Works on phone &amp; desktop</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="appView" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="menuBtn" class="icon-btn mobile-only" aria-label="Toggle navigation">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div class="brand-inline">
+          <div class="brand-mark small" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <span class="brand-title">Lumina Photos</span>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="searchInput" type="search" placeholder="Search your photos and videos" />
+      </div>
+
+      <div class="topbar-actions">
+        <label class="btn-upload" for="fileInput">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span>Upload</span>
+        </label>
+        <input id="fileInput" type="file" accept="image/*,video/*" multiple hidden />
+
+        <button id="themeBtn" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+        </button>
+
+        <div class="user-menu-wrap">
+          <button id="avatarBtn" class="avatar-btn" title="Account"></button>
+          <div id="userDropdown" class="user-dropdown hidden">
+            <div class="user-dropdown-header">
+              <strong id="userNameDisplay"></strong>
+              <span id="userIdentDisplay" class="muted"></span>
+            </div>
+            <button type="button" id="openCloudSettingsBtn" class="dropdown-item">Cloud storage settings</button>
+            <button type="button" id="logoutBtn" class="dropdown-item danger">Sign out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside id="sidebar" class="sidebar">
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="photos">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            <span>Photos</span>
+          </button>
+          <button class="nav-item" data-view="videos">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3z"/></svg>
+            <span>Videos</span>
+          </button>
+          <button class="nav-item" data-view="favorites">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-9.33-8.28C.6 9.25 2.4 5 6.3 5c2.2 0 3.7 1.2 4.7 2.4C12 6.2 13.5 5 15.7 5c3.9 0 5.7 4.25 3.63 7.72C19 16.65 12 21 12 21z"/></svg>
+            <span>Favorites</span>
+          </button>
+          <button class="nav-item" data-view="albums">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Albums</span>
+          </button>
+          <button class="nav-item" data-view="trash">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>
+            <span>Trash</span>
+          </button>
+          <button class="nav-item" data-view="cloud">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg>
+            <span>Cloud Storage</span>
+          </button>
+        </nav>
+
+        <div class="storage-card">
+          <div class="storage-header">
+            <span>Storage</span>
+            <span id="storageBackendPill" class="pill">Local</span>
+          </div>
+          <div class="progress-track">
+            <div id="storageBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <div id="storageText" class="storage-text">0 MB of 50 GB used</div>
+        </div>
+      </aside>
+
+      <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+      <main class="content-area">
+        <div class="view-header">
+          <div>
+            <h2 id="viewTitle">Photos</h2>
+            <p id="viewSubtitle" class="muted"></p>
+          </div>
+          <div id="viewActions" class="view-actions"></div>
+        </div>
+
+        <div id="mainContent"></div>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Bar -->
+    <nav class="mobile-bottom-nav">
+      <button class="mobile-nav-item active" data-view="photos">Photos</button>
+      <button class="mobile-nav-item" data-view="videos">Videos</button>
+      <button class="mobile-nav-item" data-view="albums">Albums</button>
+      <button class="mobile-nav-item" data-view="cloud">Cloud</button>
+    </nav>
+  </div>
+
+  <!-- Dropzone Overlay -->
+  <div id="dropOverlay" class="drop-overlay hidden">
+    <div class="drop-box">
+      <strong>Drop photos or videos to upload</strong>
+      <p>Stored privately in your 50 GB cloud library</p>
+    </div>
+  </div>
+
+  <!-- Upload Toast -->
+  <div id="uploadToast" class="upload-toast hidden">
+    <span id="uploadToastText">Uploading...</span>
+    <div class="progress-track"><div id="uploadProgressBar" class="progress-fill" style="width:0%"></div></div>
+  </div>
+
+  <!-- Lightbox Viewer -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <div class="lightbox-top">
+      <button id="lbClose" class="icon-btn light" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
+      </button>
+      <div class="lb-meta-title">
+        <span id="lbFilename"></span>
+        <small id="lbDate"></small>
+      </div>
+      <div class="lb-actions">
+        <button id="lbFav" class="icon-btn light" title="Favorite" aria-label="Favorite">♥</button>
+        <button id="lbAlbum" class="icon-btn light" title="Add to album" aria-label="Add to album">+</button>
+        <a id="lbDownload" class="icon-btn light" title="Download" aria-label="Download" download>↓</a>
+        <button id="lbTrash" class="icon-btn light" title="Move to trash" aria-label="Move to trash">🗑</button>
+      </div>
+    </div>
+    <div class="lightbox-stage">
+      <button id="lbPrev" class="lb-nav prev" aria-label="Previous">‹</button>
+      <div id="lbMediaContainer" class="lb-media"></div>
+      <button id="lbNext" class="lb-nav next" aria-label="Next">›</button>
+    </div>
+  </div>
+
+  <!-- Album Picker Modal -->
+  <div id="modalOverlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">Modal</h3>
+        <button id="modalClose" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

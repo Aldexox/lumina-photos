@@ -1,0 +1,9 @@
+{
+  "name": "Lumina Photos",
+  "short_name": "Lumina",
+  "description": "Private cloud photo and video library with 50 GB per-user quota",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1a73e8"
+}
